@@ -20,12 +20,12 @@ export default function SiteLayout({ children }: PropsWithChildren) {
     <>
       <header className="absolute inset-x-0 z-10 before:pointer-events-none before:absolute before:inset-[0_0_-60px_0] before:-z-10 before:bg-fade-to-b">
         <div className="col-wide grid min-h-[80px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-fluid-md">
-          <nav aria-label="Main" className="flex items-center justify-start">
+          <nav aria-label="Main" className="scheme-dark flex items-center justify-start">
             <PButtonPure
               type="button"
               icon="menu-lines"
               hideLabel={{ base: true, s: false }}
-              aria={{ 'aria-haspopup': 'dialog', 'aria-expanded': String(menuOpen) }}
+              aria={{ 'aria-haspopup': 'dialog', 'aria-expanded': menuOpen }}
               onClick={() => setMenuOpen(true)}
             >
               Menu
@@ -53,11 +53,11 @@ export default function SiteLayout({ children }: PropsWithChildren) {
             </PDrilldown>
           </nav>
 
-          <a href="#top" aria-label="Mercurius home" className="justify-self-center no-underline">
+          <a href="#top" aria-label="Mercurius home" className="scheme-dark justify-self-center no-underline">
             <PHeading tag="h2" size="lg">MERCURIUS</PHeading>
           </a>
 
-          <div className="flex flex-wrap items-center justify-end gap-static-md">
+          <div className="scheme-dark flex flex-wrap items-center justify-end gap-static-md">
             <PLinkPure href="#wheel-catalog" icon="search" hideLabel>Search</PLinkPure>
             <PLinkPure href="#contact" icon="user" hideLabel>Contact</PLinkPure>
           </div>
