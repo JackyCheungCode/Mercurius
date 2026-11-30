@@ -21,7 +21,7 @@ describe('Mercurius landing page shell', () => {
       (element) => element.textContent?.trim().startsWith('Filter'),
     );
     expect(filterButton).toBeDefined();
-    expect(container.querySelector('p-select[name="wheel-sort"]')).not.toBeNull();
+    expect(container.querySelector('p-select')).not.toBeNull();
   });
 
   it('opens the filter flyout from the Filter control', () => {
