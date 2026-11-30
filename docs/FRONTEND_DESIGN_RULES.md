@@ -14,7 +14,7 @@ These rules are mandatory for all Mercurius frontend work.
 The following are prohibited:
 
 - Custom CSS, CSS modules, styled-components, emotion, Sass, or inline style objects for application UI.
-- Tailwind CSS, utility classes, arbitrary values, or other styling frameworks.
+- Tailwind CSS is permitted only for layout composition (flex, grid, gap, alignment, and responsive layout utilities) using the official PDS Tailwind theme. Arbitrary values, visual styling utilities, custom design tokens, and other styling frameworks remain prohibited.
 - Custom colors, spacing scales, typography, shadows, borders, radii, animations, or responsive rules.
 - Overriding PDS component internals, shadow DOM styles, or global PDS styles.
 - Rebuilding a PDS component with native HTML/CSS when an equivalent PDS component exists.
@@ -34,6 +34,18 @@ Only the minimum official PDS initialization is allowed: importing the PDS packa
 ## 5. Enforcement
 
 `npm run check:pds` runs in the standard quality-check pipeline. It rejects custom class/style attributes, Tailwind imports/dependencies, and unapproved CSS files or declarations.
+
+## 6. Site-wide filter and sort interaction
+
+All current and future listing/search pages must use the shared Porsche Finder-inspired interaction pattern:
+
+- Place the Filter action on the left and the independent Sort control on the right.
+- Open filters in a PDS Flyout from the start side; use its fullscreen breakpoint behavior on small screens.
+- Keep filter criteria grouped and searchable inside the panel. Use PDS-native controls and preserve keyboard and screen-reader behavior.
+- Stage filter edits in draft state. Apply them through a clear result-count action; dismissing the panel discards un-applied changes.
+- Provide a reset action and keep sorting independent from selected filters.
+- Use multi-select where the data model supports it. Within one group, selected values are OR-matched; across groups, groups are AND-matched.
+- Do not render the full set of filter controls inline above the results list.
 
 Every frontend change must satisfy all of the following:
 
