@@ -1,13 +1,12 @@
-import SiteHeader from './components/SiteHeader';
 import RacingHero from './components/RacingHero';
+import SiteLayout from './components/SiteLayout';
 import WheelProductCatalog from '../features/wheels/components/WheelProductCatalog';
 
 export default function App() {
   return (
-    <>
-      <SiteHeader />
+    <SiteLayout>
       <RacingHero />
       <WheelProductCatalog />
-    </>
+    </SiteLayout>
   );
 }
