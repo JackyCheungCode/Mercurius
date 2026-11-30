@@ -5,7 +5,6 @@ import {
   getComponentChunkLinks,
   getFontLinks,
   getIconLinks,
-  getMetaTagsAndIconLinks,
 } from '@porsche-design-system/components-react/partials';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
@@ -17,7 +16,6 @@ const porscheDesignSystemPartials = (): Plugin => ({
       getFontLinks(),
       getIconLinks(),
       getComponentChunkLinks(),
-      getMetaTagsAndIconLinks({ appTitle: 'Mercurius' }),
     ].join('');
 
     return html.replace('</head>', `${headPartials}</head>`);
@@ -28,8 +26,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), porscheDesignSystemPartials()],
   css: {
     transformer: 'lightningcss',
+    // Avoid the light-dark() polyfill issue documented by PDS.
     lightningcss: {
-      // Avoid the light-dark() polyfill issue documented by PDS.
       exclude: Features.LightDark,
     },
   },
