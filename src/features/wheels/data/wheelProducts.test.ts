@@ -6,8 +6,8 @@ const products: WheelProduct[] = [
   {
     id: 'MC-MSH-001',
     name: 'Cross Mesh 001',
-    structure: ['Mesh'],
-    style: ['Classic'],
+    structure: 'Mesh',
+    style: 'Classic',
     application: 'Luxury & Executive',
     visualFeatures: ['Deep Concave', 'Deep Dish'],
     construction: 'Monoblock',
@@ -33,8 +33,8 @@ describe('filterWheelProducts', () => {
       products,
       {
         ...emptyWheelFilters,
-        structure: 'Mesh',
-        style: 'Classic',
+        structure: ['Mesh'],
+        style: ['Classic'],
         visualFeatures: ['Deep Dish'],
       },
       '',
