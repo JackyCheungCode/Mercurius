@@ -8,7 +8,7 @@ export default function SiteHeader() {
   return (
     <>
       <header>
-        <PHeading tag="h1" size="xl">MERCURIUS</PHeading>
+        <PText>MERCURIUS</PText>
         <PText>WHEEL DESIGN / PERFORMANCE</PText>
         <PButton type="button" variant="secondary" aria-expanded={navigationOpen} aria-controls="site-navigation" onClick={() => setNavigationOpen(true)}>
           Menu
