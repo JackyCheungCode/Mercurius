@@ -1,5 +1,4 @@
 import { Features } from 'lightningcss';
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import {
   getComponentChunkLinks,
@@ -23,7 +22,7 @@ const porscheDesignSystemPartials = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), porscheDesignSystemPartials()],
+  plugins: [react(), porscheDesignSystemPartials()],
   css: {
     transformer: 'lightningcss',
     // Avoid the light-dark() polyfill issue documented by PDS.

@@ -6,8 +6,7 @@ Mercurius is a React + TypeScript application foundation deployed on Cloudflare 
 
 - React 19 + TypeScript
 - Vite 8
-- Porsche Design System React components (v4.11.0) and official Tailwind theme
-- Tailwind CSS 4
+- Porsche Design System React components (v4.11.0)
 - Cloudflare Workers Static Assets
 - Vitest + Testing Library
 - ESLint
@@ -36,7 +35,7 @@ The Worker exposes `GET /api/health` and serves the Vite `dist/` output for all 
 npm run check
 ```
 
-This runs lint, TypeScript, unit tests, and a production build.
+This runs the PDS compliance guard, lint, TypeScript, unit tests, and a production build.
 
 ## Cloudflare deployment
 
@@ -53,7 +52,7 @@ Do not merge the foundation branch into `main` until dependency installation, ch
 
 ## Porsche Design System usage
 
-Porsche Design System v4 is the only approved frontend design system. Use official PDS React components and documented design tokens. Custom UI styling, arbitrary Tailwind styling, visual overrides, and hand-built replacements for available PDS components are prohibited. Feature-level React components may only compose PDS components and implement behavior without defining their own visual styles. See [the mandatory frontend design rules](docs/FRONTEND_DESIGN_RULES.md).
+Porsche Design System v4 is the only approved frontend design system. Use official PDS React components and documented component APIs. Custom CSS, Tailwind, inline styles, visual overrides, and hand-built replacements for available PDS components are prohibited. Feature-level React components may only compose PDS components and implement behavior without defining visual styles. See [the mandatory frontend design rules](docs/FRONTEND_DESIGN_RULES.md).
 
 PDS is a design-system dependency, not an indication that Mercurius is affiliated with or endorsed by Porsche. Use Porsche trademarks, wordmarks, product imagery, and other brand assets only where separately authorized.
 
@@ -62,12 +61,14 @@ PDS is a design-system dependency, not an indication that Mercurius is affiliate
 ```text
 src/
   app/             # application-level composition (reserved)
-  components/      # shared UI components (reserved)
-  features/        # domain features (reserved)
-  pages/           # route-level screens (reserved)
-  services/        # API clients (reserved)
-  styles.css       # PDS + Tailwind global styles
+  components/      # shared behavior/composition (PDS-based only)
+  features/        # domain features
+  pages/           # route-level screens
+  services/        # API clients
+  styles.css       # official PDS stylesheet initialization only
   worker.ts        # Cloudflare Worker entry point
   App.tsx          # initial application shell
   main.tsx         # React entry point
+scripts/
+  check-pds-compliance.mjs
 ```

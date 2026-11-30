@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import App from './App';
 
 describe('Mercurius application shell', () => {
-  it('renders the project foundation', () => {
+  it('renders the project foundation using PDS components', () => {
     render(<App />);
 
     expect(
