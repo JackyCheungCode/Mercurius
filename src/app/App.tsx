@@ -1,5 +1,5 @@
-import FoundationOverview from '../features/foundation/components/FoundationOverview';
+import WheelProductCatalog from '../features/wheels/components/WheelProductCatalog';
 
 export default function App() {
-  return <FoundationOverview />;
+  return <WheelProductCatalog />;
 }
