@@ -15,6 +15,22 @@ describe('Mercurius landing page shell', () => {
     expect(container.querySelector('#wheel-catalog')).not.toBeNull();
   });
 
+  it('renders Finder-style filter and independent sort controls', () => {
+    const { container, getByText } = render(<AppProviders><App /></AppProviders>);
+    expect(getByText('Filter')).toBeInTheDocument();
+    expect(container.querySelector('p-select[name="wheel-sort"]')).not.toBeNull();
+  });
+
+  it('opens the filter flyout from the Filter control', () => {
+    const { container, getByText } = render(<AppProviders><App /></AppProviders>);
+    const filterButton = getByText('Filter').closest('p-button') as HTMLElement;
+    const flyout = container.querySelector('p-flyout') as HTMLElement & { open?: boolean };
+    expect(filterButton).not.toBeNull();
+    expect(flyout).not.toBeNull();
+    fireEvent.click(filterButton);
+    expect(flyout.open).toBe(true);
+  });
+
   it('opens the navigation panel from the Menu control', () => {
     const { container } = render(<AppProviders><App /></AppProviders>);
     const menuButton = container.querySelector('p-button-pure') as HTMLElement;
