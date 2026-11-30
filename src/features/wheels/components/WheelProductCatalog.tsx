@@ -186,7 +186,7 @@ export default function WheelProductCatalog() {
           );
           return (
             <section key={key} aria-label={label}>
-              <PHeading tag="h3" size="md">
+              <PHeading tag="h3" size="lg">
                 {label}
               </PHeading>
               {options.map((option) => (
