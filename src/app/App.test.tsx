@@ -42,10 +42,11 @@ describe('Mercurius application shell', () => {
       'p-button[aria-label="Toggle navigation sidebar"]',
     ) as HTMLElement;
     expect(toggle).not.toBeNull();
+    expect(toggle.textContent).toContain('Hide navigation');
 
     fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.textContent).toContain('Show navigation');
     fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.textContent).toContain('Hide navigation');
   });
 });
