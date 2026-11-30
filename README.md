@@ -1,6 +1,6 @@
 # Mercurius
 
-Mercurius is a React + TypeScript application foundation deployed on Cloudflare Workers.
+Mercurius is a React + TypeScript application deployed on Cloudflare Workers.
 
 ## Stack
 
@@ -13,21 +13,21 @@ Mercurius is a React + TypeScript application foundation deployed on Cloudflare 
 
 ## Local development
 
-Requirements: Node.js >= 22.12 and npm.
+Requirements: Node.js >= 22.12 and npm >= 11.6.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal. To run the Worker locally after building:
+To run the Worker locally after building:
 
 ```bash
 npm run build
 npm run dev:worker
 ```
 
-The Worker exposes `GET /api/health` and serves the Vite `dist/` output for all application routes.
+The Worker exposes `GET /api/health` and serves the Vite `dist/` output for application routes.
 
 ## Quality checks
 
@@ -39,16 +39,14 @@ This runs the PDS compliance guard, lint, TypeScript, unit tests, and a producti
 
 ## Cloudflare deployment
 
-The repository is configured for Cloudflare Workers Builds:
-
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 - Production branch: `main`
 - Worker name: `mercurius`
 
-The Worker serves the generated `dist/` directory through Workers Static Assets. API requests under `/api/*` are handled by `src/worker.ts`.
+The Worker serves the generated `dist/` directory through Workers Static Assets. API requests under `/api/*` are handled by `src/worker/index.ts`.
 
-Do not merge the foundation branch into `main` until dependency installation, checks, and a preview/staging validation have passed.
+Do not merge the foundation branch into `main` until dependency installation, checks, and preview/staging validation have passed.
 
 ## Porsche Design System usage
 
@@ -60,15 +58,26 @@ PDS is a design-system dependency, not an indication that Mercurius is affiliate
 
 ```text
 src/
-  app/             # application-level composition (reserved)
-  components/      # shared behavior/composition (PDS-based only)
-  features/        # domain features
-  pages/           # route-level screens
-  services/        # API clients
-  styles.css       # official PDS stylesheet initialization only
-  worker.ts        # Cloudflare Worker entry point
-  App.tsx          # initial application shell
-  main.tsx         # React entry point
+  app/
+    App.tsx
+    App.test.tsx
+    providers/
+      AppProviders.tsx
+  features/
+    foundation/
+      components/
+      data/
+      index.ts
+  styles.css
+  worker/
+    index.ts
+  main.tsx
+  test/
+    setup.ts
 scripts/
   check-pds-compliance.mjs
+docs/
+  FRONTEND_DESIGN_RULES.md
 ```
+
+Feature-specific UI is composed from PDS components. Application providers, domain features, and the Cloudflare Worker entry point are kept in separate layers.
