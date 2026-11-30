@@ -26,8 +26,7 @@ for (const path of await walk(sourceRoot)) {
   const content = await readFile(path, 'utf8');
 
   if (['.tsx', '.ts', '.jsx', '.js'].includes(extension)) {
-    // Ignore equality operators such as product.style === selectedStyle.
-    if (/\b(className|class|style)\s*=(?!=)/.test(content)) {
+    if (/\b(className|class|style)\s*=/.test(content)) {
       violations.push(`${path}: custom class/style attributes are prohibited`);
     }
     if (/from\s+['"](?:tailwindcss|@tailwindcss\/vite)['"]|@import\s+['"]tailwindcss/.test(content)) {

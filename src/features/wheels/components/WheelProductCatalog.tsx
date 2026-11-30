@@ -75,7 +75,7 @@ export default function WheelProductCatalog() {
   return (
     <main>
       <header>
-        <PText> MERCURIUS / WHEELS </PText>
+        <PText>MERCURIUS / WHEELS</PText>
         <PHeading tag="h1" size="2xl">
           Wheel Product Catalog
         </PHeading>
@@ -127,6 +127,7 @@ export default function WheelProductCatalog() {
           Find Your Wheels
         </PHeading>
         <PInputSearch
+          name="wheel-search"
           label="Search products"
           placeholder="Search by product ID, name or design feature"
           value={query}
@@ -138,6 +139,7 @@ export default function WheelProductCatalog() {
         {filterLabels.map(({ key, label }) => (
           <PSelect
             key={key}
+            name={`wheel-filter-${key}`}
             label={label}
             value={filters[key]}
             filter
