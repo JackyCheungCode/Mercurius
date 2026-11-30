@@ -1,5 +1,6 @@
 import { Features } from 'lightningcss';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import {
   getComponentChunkLinks,
   getFontLinks,
@@ -11,27 +12,16 @@ import { defineConfig } from 'vite';
 const porscheDesignSystemPartials = (): Plugin => ({
   name: 'mercurius-pds-head-partials',
   transformIndexHtml(html) {
-    const headPartials = [
-      getFontLinks(),
-      getIconLinks(),
-      getComponentChunkLinks(),
-    ].join('');
-
+    const headPartials = [getFontLinks(), getIconLinks(), getComponentChunkLinks()].join('');
     return html.replace('</head>', `${headPartials}</head>`);
   },
 });
 
 export default defineConfig({
-  plugins: [react(), porscheDesignSystemPartials()],
+  plugins: [react(), tailwindcss(), porscheDesignSystemPartials()],
   css: {
     transformer: 'lightningcss',
-    // Avoid the light-dark() polyfill issue documented by PDS.
-    lightningcss: {
-      exclude: Features.LightDark,
-    },
+    lightningcss: { exclude: Features.LightDark },
   },
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
-  },
+  build: { outDir: 'dist', emptyOutDir: true },
 });

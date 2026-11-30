@@ -1,52 +1,27 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import App from './App';
 import AppProviders from './providers/AppProviders';
 
-describe('Mercurius application shell', () => {
-  it('renders a PDS canvas with a top header, persistent sidebar, content and footer', () => {
-    const { container } = render(
-      <AppProviders>
-        <App />
-      </AppProviders>,
-    );
-
-    const canvas = container.querySelector('p-canvas');
-    expect(canvas).not.toBeNull();
-    expect(container.querySelector('[slot="header-start"]')?.textContent).toContain('MERCURIUS');
-    expect(container.querySelector('[slot="header-end"]')).not.toBeNull();
-    expect(container.querySelector('[slot="sidebar-start"] nav')).not.toBeNull();
-    expect(container.querySelector('[slot="footer"] nav')).not.toBeNull();
-    expect(container.querySelector('[slot="footer"]')?.textContent).toContain('© 2026 Mercurius');
-
-    expect(container.querySelector('p-link-tile video')).not.toBeNull();
-    expect(container.querySelector('video')?.getAttribute('src')).toContain(
-      'pexels.com/download/video/',
-    );
-    expect(container.querySelector('main p-heading')?.textContent).toBe(
-      'Wheel Product Catalog',
-    );
-    expect(container.querySelector('main p-input-search')).not.toBeNull();
-    expect(container.querySelectorAll('main p-select')).toHaveLength(5);
-    expect(screen.getByText('No published designs yet')).toBeInTheDocument();
+describe('Mercurius landing page shell', () => {
+  it('renders the PDS template header, drilldown navigation and footer', () => {
+    const { container } = render(<AppProviders><App /></AppProviders>);
+    expect(container.querySelector('header')).not.toBeNull();
+    expect(container.querySelector('p-button-pure')).not.toBeNull();
+    expect(container.querySelector('p-drilldown')).not.toBeNull();
+    expect(container.querySelector('footer')).not.toBeNull();
+    expect(container.querySelector('footer nav[aria-label="Footer"]')).not.toBeNull();
+    expect(container.querySelector('footer')?.textContent).toContain('© 2026 Mercurius');
+    expect(container.querySelector('#wheel-catalog')).not.toBeNull();
   });
 
-  it('allows the user to collapse and reopen the navigation sidebar', () => {
-    const { container } = render(
-      <AppProviders>
-        <App />
-      </AppProviders>,
-    );
-
-    const toggle = container.querySelector(
-      'p-button[aria-label="Toggle navigation sidebar"]',
-    ) as HTMLElement;
-    expect(toggle).not.toBeNull();
-    expect(toggle.textContent).toContain('Hide navigation');
-
-    fireEvent.click(toggle);
-    expect(toggle.textContent).toContain('Show navigation');
-    fireEvent.click(toggle);
-    expect(toggle.textContent).toContain('Hide navigation');
+  it('opens the navigation panel from the Menu control', () => {
+    const { container } = render(<AppProviders><App /></AppProviders>);
+    const menuButton = container.querySelector('p-button-pure') as HTMLElement;
+    const drilldown = container.querySelector('p-drilldown') as HTMLElement;
+    expect(menuButton).not.toBeNull();
+    expect(drilldown).not.toBeNull();
+    fireEvent.click(menuButton);
+    expect(menuButton.getAttribute('aria-expanded')).toBe('true');
   });
 });
