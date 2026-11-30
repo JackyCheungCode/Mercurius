@@ -11,26 +11,32 @@ describe('Mercurius application shell', () => {
       </AppProviders>,
     );
 
-    expect(screen.getByText('MERCURIUS')).toBeInTheDocument();
-    expect(screen.getByText('Menu')).toBeInTheDocument();
+    expect(container.querySelector('header p-text')?.textContent).toBe('MERCURIUS');
+    expect(container.querySelector('header p-button')?.textContent).toContain('Menu');
     expect(container.querySelector('p-link-tile video')).not.toBeNull();
     expect(container.querySelector('video')?.getAttribute('src')).toContain(
       'pexels.com/download/video/',
     );
-    expect(screen.getByText('Wheel Product Catalog')).toBeInTheDocument();
+    expect(container.querySelector('main p-heading')?.textContent).toBe(
+      'Wheel Product Catalog',
+    );
+    expect(container.querySelector('main p-input-search')).not.toBeNull();
+    expect(container.querySelectorAll('main p-select')).toHaveLength(5);
     expect(screen.getByText('No published designs yet')).toBeInTheDocument();
   });
 
   it('opens the PDS navigation flyout', () => {
-    render(
+    const { container } = render(
       <AppProviders>
         <App />
       </AppProviders>,
     );
 
-    fireEvent.click(screen.getByText('Menu'));
+    const menuButton = container.querySelector('header p-button');
+    expect(menuButton).not.toBeNull();
+    fireEvent.click(menuButton!);
 
-    expect(screen.getByText('Racing experience')).toBeInTheDocument();
-    expect(screen.getByText('Wheel product catalog')).toBeInTheDocument();
+    expect(screen.getAllByText('Racing experience').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Wheel product catalog').length).toBeGreaterThan(0);
   });
 });
