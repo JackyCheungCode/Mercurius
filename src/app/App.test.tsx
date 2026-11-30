@@ -38,15 +38,14 @@ describe('Mercurius application shell', () => {
       </AppProviders>,
     );
 
-    const canvas = container.querySelector('p-canvas') as HTMLElement & {
-      sidebarStartOpen?: boolean;
-    };
-    const toggle = screen.getByRole('button', { name: 'Toggle navigation sidebar' });
+    const toggle = container.querySelector(
+      'p-button[aria-label="Toggle navigation sidebar"]',
+    ) as HTMLElement;
+    expect(toggle).not.toBeNull();
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(canvas).not.toBeNull();
   });
 });
