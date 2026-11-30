@@ -16,7 +16,7 @@ describe('Mercurius landing page shell', () => {
   });
 
   it('renders Finder-style filter and independent sort controls', () => {
-    const { container, getByText } = render(<AppProviders><App /></AppProviders>);
+    const { container } = render(<AppProviders><App /></AppProviders>);
     const filterButton = Array.from(container.querySelectorAll('p-button')).find(
       (element) => element.textContent?.trim().startsWith('Filter'),
     );
