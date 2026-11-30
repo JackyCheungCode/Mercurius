@@ -22,6 +22,6 @@ describe('Mercurius landing page shell', () => {
     expect(menuButton).not.toBeNull();
     expect(drilldown).not.toBeNull();
     fireEvent.click(menuButton);
-    expect(menuButton.getAttribute('aria-expanded')).toBe('true');
+    expect((drilldown as HTMLElement & { open?: boolean }).open).toBe(true);
   });
 });
