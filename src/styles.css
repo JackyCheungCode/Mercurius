@@ -1,0 +1,6 @@
+@import '@porsche-design-system/components-react';
+
+/* Official PDS initialization: prevent flash of unregistered custom elements. */
+:not(:defined) {
+  visibility: hidden;
+}
