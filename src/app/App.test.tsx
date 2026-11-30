@@ -4,15 +4,21 @@ import App from './App';
 import AppProviders from './providers/AppProviders';
 
 describe('Mercurius application shell', () => {
-  it('renders the public header, racing hero, and wheel catalog', () => {
+  it('renders a PDS canvas with a top header, persistent sidebar, content and footer', () => {
     const { container } = render(
       <AppProviders>
         <App />
       </AppProviders>,
     );
 
-    expect(container.querySelector('header p-text')?.textContent).toBe('MERCURIUS');
-    expect(container.querySelector('header p-button')?.textContent).toContain('Menu');
+    const canvas = container.querySelector('p-canvas');
+    expect(canvas).not.toBeNull();
+    expect(container.querySelector('[slot="header-start"]')?.textContent).toContain('MERCURIUS');
+    expect(container.querySelector('[slot="header-end"]')).not.toBeNull();
+    expect(container.querySelector('[slot="sidebar-start"] nav')).not.toBeNull();
+    expect(container.querySelector('[slot="footer"] nav')).not.toBeNull();
+    expect(container.querySelector('[slot="footer"]')?.textContent).toContain('© 2026 Mercurius');
+
     expect(container.querySelector('p-link-tile video')).not.toBeNull();
     expect(container.querySelector('video')?.getAttribute('src')).toContain(
       'pexels.com/download/video/',
@@ -25,18 +31,22 @@ describe('Mercurius application shell', () => {
     expect(screen.getByText('No published designs yet')).toBeInTheDocument();
   });
 
-  it('opens the PDS navigation flyout', () => {
+  it('allows the user to collapse and reopen the navigation sidebar', () => {
     const { container } = render(
       <AppProviders>
         <App />
       </AppProviders>,
     );
 
-    const menuButton = container.querySelector('header p-button');
-    expect(menuButton).not.toBeNull();
-    fireEvent.click(menuButton!);
+    const toggle = container.querySelector(
+      'p-button[aria-label="Toggle navigation sidebar"]',
+    ) as HTMLElement;
+    expect(toggle).not.toBeNull();
+    expect(toggle.textContent).toContain('Hide navigation');
 
-    expect(screen.getAllByText('Racing experience').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Wheel product catalog').length).toBeGreaterThan(0);
+    fireEvent.click(toggle);
+    expect(toggle.textContent).toContain('Show navigation');
+    fireEvent.click(toggle);
+    expect(toggle.textContent).toContain('Hide navigation');
   });
 });
