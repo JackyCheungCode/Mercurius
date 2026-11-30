@@ -10,43 +10,36 @@ export interface WheelProduct {
   construction: string;
 }
 
+export type WheelSortOption = 'recommended' | 'newest' | 'name-asc' | 'name-desc';
+
 export const wheelProducts: WheelProduct[] = [];
 
 export function filterWheelProducts(
   products: WheelProduct[],
   filters: WheelFilters,
   query: string,
+  sort: WheelSortOption = 'recommended',
 ): WheelProduct[] {
   const normalizedQuery = query.trim().toLocaleLowerCase();
-
-  return products.filter((product) => {
-    const matchesFilters =
-      (!filters.structure || product.structure === filters.structure) &&
-      (!filters.style || product.style === filters.style) &&
-      (!filters.application || product.application === filters.application) &&
-      (!filters.visualFeatures || product.visualFeatures.includes(filters.visualFeatures)) &&
-      (!filters.construction || product.construction === filters.construction);
-
-    if (!matchesFilters) {
-      return false;
-    }
-
-    if (!normalizedQuery) {
-      return true;
-    }
-
+  const filtered = products.filter((product) => {
+    const matchesFilters = Object.entries(filters).every(([key, selected]) => {
+      if (selected.length === 0) return true;
+      const productValue = product[key as keyof WheelProduct];
+      const values = Array.isArray(productValue) ? productValue : [productValue];
+      return selected.some((value) => values.includes(value));
+    });
+    if (!matchesFilters) return false;
+    if (!normalizedQuery) return true;
     const searchableText = [
-      product.id,
-      product.name,
-      product.structure,
-      product.style,
-      product.application,
-      product.construction,
-      ...product.visualFeatures,
-    ]
-      .join(' ')
-      .toLocaleLowerCase();
-
+      product.id, product.name, product.structure, product.style,
+      product.application, product.construction, ...product.visualFeatures,
+    ].join(' ').toLocaleLowerCase();
     return searchableText.includes(normalizedQuery);
+  });
+
+  return [...filtered].sort((a, b) => {
+    if (sort === 'name-asc') return a.name.localeCompare(b.name);
+    if (sort === 'name-desc') return b.name.localeCompare(a.name);
+    return 0;
   });
 }

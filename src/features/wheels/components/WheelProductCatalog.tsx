@@ -1,14 +1,20 @@
 import {
   PButton,
   PDivider,
+  PFlyout,
   PHeading,
   PInputSearch,
   PSelect,
   PSelectOption,
+  PCheckbox,
   PText,
 } from '@porsche-design-system/components-react';
 import { useMemo, useState } from 'react';
-import { filterWheelProducts, wheelProducts } from '../data/wheelProducts';
+import {
+  filterWheelProducts,
+  wheelProducts,
+  type WheelSortOption,
+} from '../data/wheelProducts';
 import {
   emptyWheelFilters,
   wheelTaxonomy,
@@ -16,22 +22,7 @@ import {
   type WheelFilters,
 } from '../data/wheelTaxonomy';
 
-type MainMenu = 'all' | 'structure' | 'style' | 'application';
-
-const mainMenus: { id: MainMenu; label: string }[] = [
-  { id: 'all', label: 'All Wheels' },
-  { id: 'structure', label: 'Structure' },
-  { id: 'style', label: 'Design Style' },
-  { id: 'application', label: 'Application' },
-];
-
-const menuFilterKey: Partial<Record<MainMenu, WheelFilterKey>> = {
-  structure: 'structure',
-  style: 'style',
-  application: 'application',
-};
-
-const filterLabels: { key: WheelFilterKey; label: string }[] = [
+const filterGroups: { key: WheelFilterKey; label: string }[] = [
   { key: 'structure', label: 'Structure' },
   { key: 'style', label: 'Design Style' },
   { key: 'application', label: 'Application' },
@@ -39,37 +30,81 @@ const filterLabels: { key: WheelFilterKey; label: string }[] = [
   { key: 'construction', label: 'Wheel Construction' },
 ];
 
+const sortOptions: { value: WheelSortOption; label: string }[] = [
+  { value: 'recommended', label: 'Recommended' },
+  { value: 'name-asc', label: 'Name: A to Z' },
+  { value: 'name-desc', label: 'Name: Z to A' },
+];
+
 export default function WheelProductCatalog() {
-  const [activeMenu, setActiveMenu] = useState<MainMenu>('all');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [draftFilters, setDraftFilters] = useState<WheelFilters>(emptyWheelFilters);
   const [filters, setFilters] = useState<WheelFilters>(emptyWheelFilters);
   const [query, setQuery] = useState('');
+  const [optionQuery, setOptionQuery] = useState('');
+  const [sort, setSort] = useState<WheelSortOption>('recommended');
 
   const visibleProducts = useMemo(
-    () => filterWheelProducts(wheelProducts, filters, query),
-    [filters, query],
+    () => filterWheelProducts(wheelProducts, filters, query, sort),
+    [filters, query, sort],
+  );
+  const draftVisibleProducts = useMemo(
+    () => filterWheelProducts(wheelProducts, draftFilters, query, sort),
+    [draftFilters, query, sort],
   );
 
-  const activeFilterKey = menuFilterKey[activeMenu];
-  const menuOptions = activeFilterKey ? wheelTaxonomy[activeFilterKey] : [];
+  const selectedCount = Object.values(filters).reduce(
+    (count, selected) => count + selected.length,
+    0,
+  );
 
-  const updateFilter = (key: WheelFilterKey, value: string) => {
-    setFilters((current) => ({ ...current, [key]: value }));
+  const openFilters = () => {
+    setDraftFilters(filters);
+    setFilterOpen(true);
   };
 
-  const handleSearchInput = (event: CustomEvent) => {
+  const closeFilters = () => {
+    setFilterOpen(false);
+    setDraftFilters(filters);
+    setOptionQuery('');
+  };
+
+  const applyFilters = () => {
+    setFilters(draftFilters);
+    setFilterOpen(false);
+    setOptionQuery('');
+  };
+
+  const resetDraftFilters = () => setDraftFilters(emptyWheelFilters);
+
+  const resetAllFilters = () => {
+    setFilters(emptyWheelFilters);
+    setDraftFilters(emptyWheelFilters);
+    setQuery('');
+    setOptionQuery('');
+  };
+
+  const toggleFilter = (key: WheelFilterKey, value: string, checked: boolean) => {
+    setDraftFilters((current) => ({
+      ...current,
+      [key]: checked
+        ? [...current[key], value]
+        : current[key].filter((selected) => selected !== value),
+    }));
+  };
+
+  const handleProductSearch = (event: CustomEvent) => {
     setQuery((event.target as HTMLInputElement).value);
   };
 
-  const handleSelectChange =
-    (key: WheelFilterKey) =>
-    (event: CustomEvent<{ value: string | number | null | undefined }>) => {
-      updateFilter(key, String(event.detail.value ?? ''));
-    };
+  const handleOptionSearch = (event: CustomEvent) => {
+    setOptionQuery((event.target as HTMLInputElement).value);
+  };
 
-  const resetFilters = () => {
-    setFilters(emptyWheelFilters);
-    setQuery('');
-    setActiveMenu('all');
+  const handleSortChange = (
+    event: CustomEvent<{ value: string | number | null | undefined }>,
+  ) => {
+    setSort(String(event.detail.value ?? 'recommended') as WheelSortOption);
   };
 
   return (
@@ -87,78 +122,97 @@ export default function WheelProductCatalog() {
 
       <PDivider />
 
-      <nav aria-label="Wheel product categories">
-        {mainMenus.map((menu) => (
+      <section aria-label="Product discovery controls">
+        <div className="flex flex-wrap items-center justify-between gap-fluid-sm">
           <PButton
-            key={menu.id}
             type="button"
-            variant={activeMenu === menu.id ? 'primary' : 'secondary'}
-            aria-pressed={activeMenu === menu.id}
-            onClick={() => setActiveMenu(menu.id)}
+            variant="secondary"
+            aria={{ 'aria-haspopup': 'dialog', 'aria-expanded': filterOpen }}
+            onClick={openFilters}
           >
-            {menu.label}
+            Filter{selectedCount > 0 ? ` (${selectedCount})` : ''}
           </PButton>
-        ))}
-      </nav>
-
-      {activeFilterKey && (
-        <section aria-label={`${mainMenus.find((menu) => menu.id === activeMenu)?.label} categories`}>
-          <PHeading tag="h2" size="lg">
-            Browse {mainMenus.find((menu) => menu.id === activeMenu)?.label}
-          </PHeading>
-          {menuOptions.map((option) => (
-            <PButton
-              key={option}
-              type="button"
-              variant={filters[activeFilterKey] === option ? 'primary' : 'secondary'}
-              aria-pressed={filters[activeFilterKey] === option}
-              onClick={() => updateFilter(activeFilterKey, filters[activeFilterKey] === option ? '' : option)}
-            >
-              {option}
-            </PButton>
-          ))}
-        </section>
-      )}
-
-      <PDivider />
-
-      <section aria-labelledby="filter-heading">
-        <PHeading tag="h2" size="lg" id="filter-heading">
-          Find Your Wheels
-        </PHeading>
-        <PInputSearch
-          name="wheel-search"
-          label="Search products"
-          placeholder="Search by product ID, name or design feature"
-          value={query}
-          clear
-          indicator
-          onInput={handleSearchInput}
-        />
-
-        {filterLabels.map(({ key, label }) => (
           <PSelect
-            key={key}
-            name={`wheel-filter-${key}`}
-            label={label}
-            value={filters[key]}
-            filter
-            onChange={handleSelectChange(key)}
+            name="wheel-sort"
+            label="Sort"
+            value={sort}
+            onChange={handleSortChange}
           >
-            <PSelectOption value="">All {label.toLocaleLowerCase()}</PSelectOption>
-            {wheelTaxonomy[key].map((option) => (
-              <PSelectOption key={option} value={option}>
-                {option}
+            {sortOptions.map((option) => (
+              <PSelectOption key={option.value} value={option.value}>
+                {option.label}
               </PSelectOption>
             ))}
           </PSelect>
-        ))}
-
+        </div>
         <PText>{visibleProducts.length} products found</PText>
-        <PButton type="button" variant="secondary" onClick={resetFilters}>
-          Reset filters
-        </PButton>
       </section>
+
+      <PFlyout
+        open={filterOpen}
+        position="start"
+        fullscreen={{ base: true, m: false }}
+        footerBehavior="fixed"
+        aria={{ 'aria-label': 'Filter wheel products' }}
+        onDismiss={closeFilters}
+      >
+        <PHeading slot="header" tag="h2" size="xl">
+          Filter
+        </PHeading>
+
+        <section aria-label="Filter search">
+          <PInputSearch
+            name="wheel-product-search"
+            label="Search products"
+            placeholder="Search by ID, name or design feature"
+            value={query}
+            clear
+            indicator
+            onInput={handleProductSearch}
+          />
+          <PInputSearch
+            name="wheel-filter-search"
+            label="Search filter options"
+            placeholder="Find a filter option"
+            value={optionQuery}
+            clear
+            onInput={handleOptionSearch}
+          />
+        </section>
+
+        {filterGroups.map(({ key, label }) => {
+          const options = wheelTaxonomy[key].filter((option) =>
+            option.toLocaleLowerCase().includes(optionQuery.trim().toLocaleLowerCase()),
+          );
+          return (
+            <section key={key} aria-label={label}>
+              <PHeading tag="h3" size="lg">
+                {label}
+              </PHeading>
+              {options.map((option) => (
+                <PCheckbox
+                  key={option}
+                  name={`wheel-filter-${key}-${option}`}
+                  label={option}
+                  checked={draftFilters[key].includes(option)}
+                  onChange={(event) =>
+                    toggleFilter(key, option, (event.currentTarget as HTMLElement & { checked: boolean }).checked)
+                  }
+                />
+              ))}
+            </section>
+          );
+        })}
+
+        <div slot="footer" className="flex flex-wrap items-center justify-between gap-fluid-sm">
+          <PButton type="button" variant="secondary" onClick={resetDraftFilters}>
+            Reset
+          </PButton>
+          <PButton type="button" onClick={applyFilters}>
+            Show {draftVisibleProducts.length} results
+          </PButton>
+        </div>
+      </PFlyout>
 
       <PDivider />
 
@@ -187,6 +241,12 @@ export default function WheelProductCatalog() {
           ))
         )}
       </section>
+
+      {selectedCount > 0 && (
+        <PButton type="button" variant="secondary" onClick={resetAllFilters}>
+          Clear all filters
+        </PButton>
+      )}
     </main>
   );
 }

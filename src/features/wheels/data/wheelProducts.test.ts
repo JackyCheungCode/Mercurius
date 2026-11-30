@@ -33,9 +33,9 @@ describe('filterWheelProducts', () => {
       products,
       {
         ...emptyWheelFilters,
-        structure: 'Mesh',
-        style: 'Classic',
-        visualFeatures: 'Deep Dish',
+        structure: ['Mesh'],
+        style: ['Classic'],
+        visualFeatures: ['Deep Dish'],
       },
       '',
     );
@@ -52,7 +52,7 @@ describe('filterWheelProducts', () => {
   it('returns no results for incompatible filters', () => {
     const result = filterWheelProducts(
       products,
-      { ...emptyWheelFilters, structure: 'Mesh', construction: 'Two-Piece' },
+      { ...emptyWheelFilters, structure: ['Mesh'], construction: ['Two-Piece'] },
       '',
     );
 
