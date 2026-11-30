@@ -73,7 +73,7 @@ export default function WheelProductCatalog() {
   };
 
   return (
-    <main>
+    <main id="wheel-catalog">
       <header>
         <PText>MERCURIUS / WHEELS</PText>
         <PHeading tag="h1" size="2xl">
