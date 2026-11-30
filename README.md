@@ -53,7 +53,7 @@ Do not merge the foundation branch into `main` until dependency installation, ch
 
 ## Porsche Design System usage
 
-The application integrates the public Porsche Design System React package, provider, global stylesheet, Tailwind theme, and HTML preload partials. Use the system's documented public components and design tokens; do not override component internals.
+Porsche Design System v4 is the only approved frontend design system. Use official PDS React components and documented design tokens. Custom UI styling, arbitrary Tailwind styling, visual overrides, and hand-built replacements for available PDS components are prohibited. Feature-level React components may only compose PDS components and implement behavior without defining their own visual styles. See [the mandatory frontend design rules](docs/FRONTEND_DESIGN_RULES.md).
 
 PDS is a design-system dependency, not an indication that Mercurius is affiliated with or endorsed by Porsche. Use Porsche trademarks, wordmarks, product imagery, and other brand assets only where separately authorized.
 
