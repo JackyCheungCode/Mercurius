@@ -196,7 +196,7 @@ export default function WheelProductCatalog() {
                   label={option}
                   checked={draftFilters[key].includes(option)}
                   onChange={(event) =>
-                    toggleFilter(key, option, event.detail.checked)
+                    toggleFilter(key, option, (event.currentTarget as HTMLElement & { checked: boolean }).checked)
                   }
                 />
               ))}
