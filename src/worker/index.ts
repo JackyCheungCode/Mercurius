@@ -93,11 +93,10 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
       lineItems.push({ id: product.id, name: product.name, quantity, price: product.price_cents });
     }
     const orderId = crypto.randomUUID();
-    const customerId = crypto.randomUUID();
     const subtotal = lineItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const statements = [
       env.DB.prepare(`INSERT INTO customers (id, email, full_name, phone) VALUES (?, ?, ?, ?)
-        ON CONFLICT(email) DO UPDATE SET full_name = excluded.full_name, phone = excluded.phone`).bind(customerId, email, String(body.full_name ?? ''), String(body.phone ?? '')),
+        ON CONFLICT(email) DO UPDATE SET full_name = excluded.full_name, phone = excluded.phone`).bind(crypto.randomUUID(), email, String(body.full_name ?? ''), String(body.phone ?? '')),
       env.DB.prepare(`INSERT INTO orders (id, customer_id, email, subtotal_cents, total_cents, shipping_address_json, notes)
         VALUES (?, (SELECT id FROM customers WHERE email = ?), ?, ?, ?, ?, ?)`).bind(orderId, email, email, subtotal, subtotal, JSON.stringify(body.shipping_address ?? {}), String(body.notes ?? '')),
       ...lineItems.map((item) => env.DB.prepare('INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price_cents) VALUES (?, ?, ?, ?, ?)').bind(orderId, item.id, item.name, item.quantity, item.price)),
@@ -182,7 +181,7 @@ const worker = {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) {
       try { return await handleApi(request, env); }
-      catch (error) { return json({ error: 'Internal server error', detail: error instanceof Error ? error.message : 'Unknown error' }, 500); }
+      catch { return json({ error: 'Internal server error' }, 500); }
     }
     return env.ASSETS.fetch(request);
   },
