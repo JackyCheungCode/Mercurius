@@ -23,9 +23,9 @@ describe('Mercurius commerce experience', () => {
   });
 
   it('opens a product specification panel', () => {
-    const { container, getByText } = render(<AppProviders><App /></AppProviders>);
+    const { container, getByText, getAllByText } = render(<AppProviders><App /></AppProviders>);
     fireEvent.click(getByText('Wheels'));
-    fireEvent.click(getByText('View specification'));
+    fireEvent.click(getAllByText('View specification')[0]);
     expect(container.querySelector('p-flyout')).not.toBeNull();
     expect(getByText('Technical specification')).toBeDefined();
   });
