@@ -24,7 +24,8 @@ const initialProducts: Product[] = [
   { id: 'MR-03', name: 'Turbine Sport', series: 'Turbine', finish: 'Graphite Grey', diameter: '19 in', width: '8.5J', boltPattern: '5×112', offset: 'ET30', price: 1120, status: 'Published', image: 'https://images.unsplash.com/photo-1507136566006-cfc505b114fc?w=1000&q=85' },
   { id: 'MR-04', name: 'Apex Multi-Spoke', series: 'Apex', finish: 'Diamond Cut', diameter: '20 in', width: '9.5J', boltPattern: '5×114.3', offset: 'ET38', price: 1460, status: 'Draft', image: 'https://images.unsplash.com/photo-1485291571150-772bcfc10da5?w=1000&q=85' },
 ];
-const money = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);\nconst fromRecord = (row: Record<string, unknown>): Product => ({ id: String(row.id ?? ''), name: String(row.name ?? ''), series: String(row.series ?? ''), finish: String(row.finish ?? ''), diameter: String(row.diameter ?? ''), width: String(row.width ?? ''), boltPattern: String(row.bolt_pattern ?? ''), offset: String(row.offset ?? ''), price: Number(row.price_cents ?? 0) / 100, status: row.status === 'published' ? 'Published' : 'Draft', image: String(row.image_url ?? '') });
+const money = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+const fromRecord = (row: Record<string, unknown>): Product => ({ id: String(row.id ?? ''), name: String(row.name ?? ''), series: String(row.series ?? ''), finish: String(row.finish ?? ''), diameter: String(row.diameter ?? ''), width: String(row.width ?? ''), boltPattern: String(row.bolt_pattern ?? ''), offset: String(row.offset ?? ''), price: Number(row.price_cents ?? 0) / 100, status: row.status === 'published' ? 'Published' : 'Draft', image: String(row.image_url ?? '') });
 
 export default function App() {
   const [section, setSection] = useState<'home' | 'collection' | 'fitment' | 'about' | 'admin'>('home');
@@ -36,7 +37,9 @@ export default function App() {
   const [detail, setDetail] = useState<Product | null>(null);
   const [adminTab, setAdminTab] = useState('products');
   const [editing, setEditing] = useState<Product | null>(null);
-  const [notice, setNotice] = useState('');\n  const [adminToken, setAdminToken] = useState('');\n  const [adminConnected, setAdminConnected] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [adminToken, setAdminToken] = useState('');
+  const [adminConnected, setAdminConnected] = useState(false);
   const [vehicleMake, setVehicleMake] = useState('Porsche');
   const [vehicleModel, setVehicleModel] = useState('911');
   const [vehicleYear, setVehicleYear] = useState('2024');
@@ -52,14 +55,56 @@ export default function App() {
     return filtered;
   }, [products, query, series, sort]);
 
+  useEffect(() => {
+    let active = true;
+    fetch('/api/products').then(async (response) => {
+      if (!response.ok) return null;
+      return await response.json() as { products?: Record<string, unknown>[] };
+    }).then((data) => {
+      if (active && data?.products) setProducts(data.products.map(fromRecord));
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
   const navigate = (next: typeof section) => { setSection(next); setNotice(''); };
-  const saveProduct = () => {
-    if (!editing) return;
-    setProducts((current) => current.some((item) => item.id === editing.id) ? current.map((item) => item.id === editing.id ? editing : item) : [...current, editing]);
-    setEditing(null);
-    setNotice('Product changes saved in this preview session only.');
+  const connectAdmin = async () => {
+    if (!adminToken.trim()) { setNotice('Enter the Worker ADMIN_API_TOKEN to connect.'); return; }
+    try {
+      const response = await fetch('/api/admin/products', { headers: { Authorization: 'Bearer ' + adminToken } });
+      if (!response.ok) { setAdminConnected(false); setNotice(response.status === 503 ? 'ADMIN_API_TOKEN is not configured on the Worker.' : 'Admin authentication failed.'); return; }
+      const data = await response.json() as { products?: Record<string, unknown>[] };
+      setProducts((data.products ?? []).map(fromRecord));
+      setAdminConnected(true);
+      setNotice('Connected to the Mercurius D1 catalogue.');
+    } catch { setNotice('Unable to reach the Mercurius API.'); }
   };
-  const deleteProduct = (id: string) => { setProducts((current) => current.filter((item) => item.id !== id)); setNotice('Product removed from this preview session.'); };
+  const saveProduct = async () => {
+    if (!editing) return;
+    if (!adminConnected) { setNotice('Connect the admin API before saving persistent product changes.'); return; }
+    const exists = products.some((item) => item.id === editing.id);
+    const payload = { id: editing.id, name: editing.name, series: editing.series, finish: editing.finish, diameter: editing.diameter, width: editing.width, bolt_pattern: editing.boltPattern, offset: editing.offset, price_cents: Math.round(editing.price * 100), image_url: editing.image, status: editing.status.toLowerCase() };
+    try {
+      const response = await fetch(exists ? '/api/admin/products/' + encodeURIComponent(editing.id) : '/api/admin/products', {
+        method: exists ? 'PUT' : 'POST',
+        headers: { Authorization: 'Bearer ' + adminToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) { setNotice('Product save failed. Check required fields and API access.'); return; }
+      const saved = fromRecord(payload as unknown as Record<string, unknown>);
+      setProducts((current) => exists ? current.map((item) => item.id === saved.id ? saved : item) : [...current, saved]);
+      setEditing(null);
+      setNotice('Product saved to the Mercurius D1 database.');
+    } catch { setNotice('Unable to reach the Mercurius API.'); }
+  };
+  const deleteProduct = async (id: string) => {
+    if (!adminConnected) { setNotice('Connect the admin API before deleting persistent products.'); return; }
+    try {
+      const response = await fetch('/api/admin/products/' + encodeURIComponent(id), { method: 'DELETE', headers: { Authorization: 'Bearer ' + adminToken } });
+      if (!response.ok) { setNotice('Product deletion failed.'); return; }
+      setProducts((current) => current.filter((item) => item.id !== id));
+      setNotice('Product deleted from D1.');
+    } catch { setNotice('Unable to reach the Mercurius API.'); }
+  };
 
   return (
     <div id="page-top" className="min-h-screen">
