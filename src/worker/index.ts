@@ -164,11 +164,12 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
       const delta = Number(body.delta);
       if (!Number.isInteger(delta) || delta === 0 || !String(body.reason ?? '').trim()) return fail('A non-zero integer delta and reason are required', 400);
       const productId = decodeURIComponent(inventoryMatch[1]);
-      await env.DB.batch([
+      const results = await env.DB.batch([
         env.DB.prepare('INSERT OR IGNORE INTO inventory (product_id) VALUES (?)').bind(productId),
         env.DB.prepare('UPDATE inventory SET quantity_available = quantity_available + ?, updated_at=CURRENT_TIMESTAMP WHERE product_id=? AND quantity_available + ? >= 0').bind(delta, productId, delta),
-        env.DB.prepare('INSERT INTO inventory_movements (product_id, delta, reason) VALUES (?, ?, ?)').bind(productId, delta, String(body.reason).slice(0, 200)),
+        env.DB.prepare('INSERT INTO inventory_movements (product_id, delta, reason) SELECT ?, ?, ? WHERE changes() > 0').bind(productId, delta, String(body.reason).slice(0, 200)),
       ]);
+      if ((results[1]?.meta?.changes ?? 0) === 0) return fail('Insufficient stock or inventory record not found', 409);
       return json({ updated: true });
     }
     return fail('Admin endpoint not found', 404);
