@@ -4,7 +4,9 @@ import {
   PDivider,
   PFlyout,
   PHeading,
-  PInput,
+  PInputText,
+  PInputPassword,
+  PInputNumber,
   PInputSearch,
   PLinkPure,
   PSelect,
@@ -153,7 +155,7 @@ export default function App() {
           <div className="grid gap-fluid-md sm:grid-cols-2">
             {products.filter((product) => product.status === 'Published').slice(0, 2).map((product) => <article key={product.id} className="grid gap-fluid-sm">
               <img src={product.image} alt={product.name + ' product photography'} className="w-full" />
-              <PText size="xs">{product.series.toUpperCase()} SERIES / {product.id}</PText><PHeading tag="h3" size="lg">{product.name}</PHeading><PText>{product.finish} · From {money(product.price)}</PText><PButton variant="tertiary" onClick={() => setDetail(product)}>Explore design</PButton>
+              <PText size="xs">{product.series.toUpperCase()} SERIES / {product.id}</PText><PHeading tag="h3" size="lg">{product.name}</PHeading><PText>{product.finish} · From {money(product.price)}</PText><PButton variant="secondary" onClick={() => setDetail(product)}>Explore design</PButton>
             </article>)}
           </div>
         </section>
@@ -171,7 +173,7 @@ export default function App() {
         <div className="flex flex-wrap items-center justify-between gap-fluid-md"><PButton variant="secondary" onClick={() => setFilterOpen(true)}>Filter{series !== 'all' ? ' · 1' : ''}</PButton>
           <PSelect name="sort" label="Sort by" value={sort} onChange={(event) => setSort(String(event.detail.value ?? 'featured'))}><PSelectOption value="featured">Featured</PSelectOption><PSelectOption value="price-low">Price: low to high</PSelectOption><PSelectOption value="price-high">Price: high to low</PSelectOption><PSelectOption value="name">Name</PSelectOption></PSelect>
         </div>
-        <PInputSearch name="catalog-search" label="Search the collection" placeholder="Name, series, finish or product ID" value={query} clear onInput={(event) => setQuery((event.target as HTMLInputElement).value)} />
+        <PInputSearch name="catalog-search" label="Search the collection" placeholder="Name, series, finish or product ID" value={query} clear onInput={(event: CustomEvent) => setQuery((event.target as HTMLInputElement).value)} />
         <PText size="xs">{visibleProducts.length} DESIGNS</PText>
         <div className="grid gap-fluid-lg sm:grid-cols-2 lg:grid-cols-3">{visibleProducts.map((product) => <article key={product.id} className="grid content-start gap-fluid-sm">
           <img src={product.image} alt={product.name} className="w-full" />
@@ -199,12 +201,12 @@ export default function App() {
       {section === 'admin' && <main className="grid gap-fluid-lg px-fluid-lg py-fluid-xl">
         <div className="flex flex-wrap items-end justify-between gap-fluid-md"><div className="grid gap-fluid-sm"><PText size="xs">MERCURIUS / OPERATIONS</PText><PHeading tag="h1" size="2xl">Management workspace.</PHeading><PText>Catalog and commerce operations overview.</PText></div><PText size="xs" color="contrast-medium">D1 ADMIN API · {adminConnected ? 'CONNECTED' : 'TOKEN REQUIRED'}</PText></div>
         <PDivider />
-        <div className="flex flex-wrap items-end gap-fluid-md"><PInput name="admin-token" label="Admin API token" type="password" value={adminToken} onInput={(event) => setAdminToken((event.target as HTMLInputElement).value)} /><PButton onClick={connectAdmin}>Connect admin API</PButton></div>
+        <div className="flex flex-wrap items-end gap-fluid-md"><PInputPassword name="admin-token" label="Admin API token" value={adminToken} onInput={(event: CustomEvent) => setAdminToken((event.target as HTMLInputElement).value)} /><PButton onClick={connectAdmin}>Connect admin API</PButton></div>
         <div className="grid gap-fluid-md sm:grid-cols-3"><article><PText size="xs">TOTAL PRODUCTS</PText><PHeading tag="h2" size="2xl">{products.length}</PHeading></article><article><PText size="xs">PUBLISHED</PText><PHeading tag="h2" size="2xl">{products.filter((p) => p.status === 'Published').length}</PHeading></article><article><PText size="xs">DRAFTS</PText><PHeading tag="h2" size="2xl">{products.filter((p) => p.status === 'Draft').length}</PHeading></article></div>
         <nav aria-label="Management sections" className="flex flex-wrap gap-fluid-sm"><PButton variant={adminTab === 'products' ? 'primary' : 'secondary'} onClick={() => setAdminTab('products')}>Products</PButton><PButton variant={adminTab === 'orders' ? 'primary' : 'secondary'} onClick={() => setAdminTab('orders')}>Orders</PButton><PButton variant={adminTab === 'customers' ? 'primary' : 'secondary'} onClick={() => setAdminTab('customers')}>Customers</PButton><PButton variant={adminTab === 'inventory' ? 'primary' : 'secondary'} onClick={() => setAdminTab('inventory')}>Inventory</PButton></nav>
         {notice && <PText>{notice}</PText>}
         {adminTab === 'products' && <section className="grid gap-fluid-md"><div className="flex flex-wrap items-center justify-between gap-fluid-md"><PHeading tag="h2" size="xl">Product catalogue</PHeading><PButton onClick={() => setEditing({ id: 'MR-' + String(Date.now()).slice(-4), name: '', series: 'New series', finish: '', diameter: '20 in', width: '9.0J', boltPattern: '5×112', offset: 'ET35', price: 0, status: 'Draft', image: initialProducts[0].image })}>Add product</PButton></div>
-          {products.map((product) => <article key={product.id} className="grid gap-fluid-sm py-fluid-md md:grid-cols-[1fr_auto_auto] md:items-center"><div><PHeading tag="h3" size="md">{product.name}</PHeading><PText size="xs">{product.id} · {product.series} · {product.diameter} · {product.status}</PText></div><PText>{money(product.price)}</PText><div className="flex gap-fluid-sm"><PButton variant="secondary" onClick={() => setEditing({ ...product })}>Edit</PButton><PButton variant="tertiary" onClick={() => deleteProduct(product.id)}>Delete</PButton></div></article>)}
+          {products.map((product) => <article key={product.id} className="grid gap-fluid-sm py-fluid-md md:grid-cols-[1fr_auto_auto] md:items-center"><div><PHeading tag="h3" size="md">{product.name}</PHeading><PText size="xs">{product.id} · {product.series} · {product.diameter} · {product.status}</PText></div><PText>{money(product.price)}</PText><div className="flex gap-fluid-sm"><PButton variant="secondary" onClick={() => setEditing({ ...product })}>Edit</PButton><PButton variant="secondary" onClick={() => deleteProduct(product.id)}>Delete</PButton></div></article>)}
         </section>}
         {adminTab === 'orders' && <section className="grid gap-fluid-md"><PHeading tag="h2" size="xl">Orders</PHeading><PText>No live order connection. Connect a commerce backend before accepting or processing customer orders.</PText></section>}
         {adminTab === 'customers' && <section className="grid gap-fluid-md"><PHeading tag="h2" size="xl">Customers</PHeading><PText>Customer records will appear after authentication and customer data services are connected.</PText></section>}
@@ -218,7 +220,7 @@ export default function App() {
 
       <PFlyout open={filterOpen} position="start" fullscreen={{ base: true, m: false }} footerBehavior="fixed" aria={{ 'aria-label': section === 'collection' ? 'Filter wheel collection' : 'Site navigation' }} onDismiss={() => setFilterOpen(false)}>
         <PHeading slot="header" tag="h2" size="xl">{section === 'collection' ? 'Filter collection' : 'Explore Mercurius'}</PHeading>
-        {section === 'collection' ? <div className="grid gap-fluid-md"><PText>Series</PText>{['all','Aero','Vector','Turbine','Apex'].map((item) => <PButton key={item} variant={series === item ? 'primary' : 'secondary'} onClick={() => setSeries(item)}>{item === 'all' ? 'All series' : item}</PButton>)}</div> : <nav className="grid gap-fluid-md" aria-label="Site navigation"><PButton variant="tertiary" onClick={() => { setFilterOpen(false); navigate('home'); }}>Discover</PButton><PButton variant="tertiary" onClick={() => { setFilterOpen(false); navigate('collection'); }}>Wheel collection</PButton><PButton variant="tertiary" onClick={() => { setFilterOpen(false); navigate('fitment'); }}>Vehicle fitment</PButton><PButton variant="tertiary" onClick={() => { setFilterOpen(false); navigate('about'); }}>Our philosophy</PButton><PButton variant="tertiary" onClick={() => { setFilterOpen(false); navigate('admin'); }}>Management</PButton></nav>}
+        {section === 'collection' ? <div className="grid gap-fluid-md"><PText>Series</PText>{['all','Aero','Vector','Turbine','Apex'].map((item) => <PButton key={item} variant={series === item ? 'primary' : 'secondary'} onClick={() => setSeries(item)}>{item === 'all' ? 'All series' : item}</PButton>)}</div> : <nav className="grid gap-fluid-md" aria-label="Site navigation"><PButton variant="secondary" onClick={() => { setFilterOpen(false); navigate('home'); }}>Discover</PButton><PButton variant="secondary" onClick={() => { setFilterOpen(false); navigate('collection'); }}>Wheel collection</PButton><PButton variant="secondary" onClick={() => { setFilterOpen(false); navigate('fitment'); }}>Vehicle fitment</PButton><PButton variant="secondary" onClick={() => { setFilterOpen(false); navigate('about'); }}>Our philosophy</PButton><PButton variant="secondary" onClick={() => { setFilterOpen(false); navigate('admin'); }}>Management</PButton></nav>}
         <div slot="footer" className="flex justify-between gap-fluid-md"><PButton variant="secondary" onClick={() => { setSeries('all'); setFilterOpen(false); }}>Reset / Close</PButton><PButton onClick={() => setFilterOpen(false)}>Apply</PButton></div>
       </PFlyout>
 
@@ -228,14 +230,14 @@ export default function App() {
 
       <PFlyout open={editing !== null} position="end" fullscreen={{ base: true, m: false }} aria={{ 'aria-label': 'Edit product' }} onDismiss={() => setEditing(null)}>
         {editing && <><PHeading slot="header" tag="h2" size="xl">{products.some((item) => item.id === editing.id) ? 'Edit product' : 'New product'}</PHeading><div className="grid gap-fluid-md">
-          <PInput name="product-name" label="Product name" value={editing.name} onInput={(event) => setEditing({ ...editing, name: (event.target as HTMLInputElement).value })} />
-          <PInput name="product-series" label="Series" value={editing.series} onInput={(event) => setEditing({ ...editing, series: (event.target as HTMLInputElement).value })} />
-          <PInput name="product-finish" label="Finish" value={editing.finish} onInput={(event) => setEditing({ ...editing, finish: (event.target as HTMLInputElement).value })} />
-          <PInput name="product-diameter" label="Diameter" value={editing.diameter} onInput={(event) => setEditing({ ...editing, diameter: (event.target as HTMLInputElement).value })} />
-          <PInput name="product-width" label="Width" value={editing.width} onInput={(event) => setEditing({ ...editing, width: (event.target as HTMLInputElement).value })} />
-          <PInput name="product-pcd" label="PCD" value={editing.boltPattern} onInput={(event) => setEditing({ ...editing, boltPattern: (event.target as HTMLInputElement).value })} />
-          <PInput name="product-offset" label="Offset" value={editing.offset} onInput={(event) => setEditing({ ...editing, offset: (event.target as HTMLInputElement).value })} />
-          <PInput name="product-price" label="Price per wheel (USD)" type="number" value={String(editing.price)} onInput={(event) => setEditing({ ...editing, price: Number((event.target as HTMLInputElement).value) })} />
+          <PInputText name="product-name" label="Product name" value={editing.name} onInput={(event: CustomEvent) => setEditing({ ...editing, name: (event.target as HTMLInputElement).value })} />
+          <PInputText name="product-series" label="Series" value={editing.series} onInput={(event: CustomEvent) => setEditing({ ...editing, series: (event.target as HTMLInputElement).value })} />
+          <PInputText name="product-finish" label="Finish" value={editing.finish} onInput={(event: CustomEvent) => setEditing({ ...editing, finish: (event.target as HTMLInputElement).value })} />
+          <PInputText name="product-diameter" label="Diameter" value={editing.diameter} onInput={(event: CustomEvent) => setEditing({ ...editing, diameter: (event.target as HTMLInputElement).value })} />
+          <PInputText name="product-width" label="Width" value={editing.width} onInput={(event: CustomEvent) => setEditing({ ...editing, width: (event.target as HTMLInputElement).value })} />
+          <PInputText name="product-pcd" label="PCD" value={editing.boltPattern} onInput={(event: CustomEvent) => setEditing({ ...editing, boltPattern: (event.target as HTMLInputElement).value })} />
+          <PInputText name="product-offset" label="Offset" value={editing.offset} onInput={(event: CustomEvent) => setEditing({ ...editing, offset: (event.target as HTMLInputElement).value })} />
+          <PInputNumber name="product-price" label="Price per wheel (USD)" value={String(editing.price)} onInput={(event: CustomEvent) => setEditing({ ...editing, price: Number((event.target as HTMLInputElement).value) })} />
           <PSelect name="product-status" label="Publication status" value={editing.status} onChange={(event) => setEditing({ ...editing, status: String(event.detail.value) as Product['status'] })}><PSelectOption value="Draft">Draft</PSelectOption><PSelectOption value="Published">Published</PSelectOption></PSelect>
         </div><div slot="footer" className="flex justify-between gap-fluid-md"><PButton variant="secondary" onClick={() => setEditing(null)}>Cancel</PButton><PButton onClick={saveProduct}>Save changes</PButton></div></>}
       </PFlyout>
