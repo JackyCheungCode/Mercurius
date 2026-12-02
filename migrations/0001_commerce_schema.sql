@@ -16,15 +16,15 @@ CREATE TABLE IF NOT EXISTS products (
   price_cents INTEGER NOT NULL DEFAULT 0,
   currency TEXT NOT NULL DEFAULT 'USD',
   image_url TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'archived')),
+  status TEXT NOT NULL DEFAULT 'draft',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS inventory (
   product_id TEXT PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE,
-  quantity_available INTEGER NOT NULL DEFAULT 0 CHECK (quantity_available >= 0),
-  quantity_reserved INTEGER NOT NULL DEFAULT 0 CHECK (quantity_reserved >= 0),
+  quantity_available INTEGER NOT NULL DEFAULT 0,
+  quantity_reserved INTEGER NOT NULL DEFAULT 0,
   warehouse TEXT NOT NULL DEFAULT 'Main',
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS order_items (
   order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
   product_id TEXT NOT NULL REFERENCES products(id),
   product_name TEXT NOT NULL,
-  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  quantity INTEGER NOT NULL,
   unit_price_cents INTEGER NOT NULL
 );
 
