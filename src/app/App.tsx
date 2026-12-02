@@ -6,7 +6,6 @@ import {
   PHeading,
   PInput,
   PInputSearch,
-  PLinkPure,
   PSelect,
   PSelectOption,
   PText,
@@ -166,7 +165,7 @@ export default function App() {
       </main>}
 
       <footer className="grid gap-fluid-lg px-fluid-lg py-fluid-xl"><PDivider />
-        <div className="grid gap-fluid-md md:grid-cols-3"><div><PHeading tag="h2" size="lg">MERCURIUS</PHeading><PText size="xs">WHEEL DESIGN / ENGINEERING / PERFORMANCE</PText></div><div className="grid gap-fluid-sm"><PText size="xs">EXPLORE</PText><PLinkPure onClick={() => navigate('collection')}>Wheel collection</PLinkPure><PLinkPure onClick={() => navigate('fitment')}>Vehicle fitment</PLinkPure></div><div className="grid gap-fluid-sm"><PText size="xs">INFORMATION</PText><PLinkPure onClick={() => navigate('about')}>Our philosophy</PLinkPure><PLinkPure onClick={() => navigate('admin')}>Management</PLinkPure></div></div>
+        <div className="grid gap-fluid-md md:grid-cols-3"><div><PHeading tag="h2" size="lg">MERCURIUS</PHeading><PText size="xs">WHEEL DESIGN / ENGINEERING / PERFORMANCE</PText></div><div className="grid gap-fluid-sm"><PText size="xs">EXPLORE</PText><PButtonPure onClick={() => navigate('collection')}>Wheel collection</PButtonPure><PButtonPure onClick={() => navigate('fitment')}>Vehicle fitment</PButtonPure></div><div className="grid gap-fluid-sm"><PText size="xs">INFORMATION</PText><PButtonPure onClick={() => navigate('about')}>Our philosophy</PButtonPure><PButtonPure onClick={() => navigate('admin')}>Management</PButtonPure></div></div>
         <PDivider /><PText size="xs" color="contrast-medium">© 2026 MERCURIUS. ALL RIGHTS RESERVED.</PText>
       </footer>
 
