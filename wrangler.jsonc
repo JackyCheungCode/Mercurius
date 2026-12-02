@@ -5,6 +5,14 @@
   "compatibility_date": "2026-11-30",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mercurius",
+      "database_id": "d097cf6e-0c70-4b19-87a8-ac38d0ddee30",
+      "migrations_dir": "migrations"
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
