@@ -34,8 +34,9 @@ describe('Mercurius commerce experience', () => {
     const { getByText } = render(<AppProviders><App /></AppProviders>);
     fireEvent.click(getByText('Admin workspace'));
     expect(getByText('Management workspace.')).toBeDefined();
-    expect(getByText('PREVIEW MODE · NOT CONNECTED TO A LIVE DATABASE')).toBeDefined();
+    expect(getByText('D1 ADMIN API · TOKEN REQUIRED')).toBeDefined();
     expect(getByText('Product catalogue')).toBeDefined();
+    expect(getByText('Connect admin API')).toBeDefined();
   });
 
   it('provides a vehicle fitment selection flow', () => {
