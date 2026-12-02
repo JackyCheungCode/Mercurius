@@ -38,7 +38,7 @@ The admin token is a deployment bootstrap gate, not a complete multi-user identi
 
 ## Current delivery boundary
 
-The storefront and management UI currently include preview/sample catalogue records to demonstrate layout and interactions. The UI's product edits are not yet wired to the D1 admin API. The Worker API and persistent schema are implemented separately and are ready for frontend integration once the admin secret is configured.
+The storefront loads published products from the public D1 API when the Worker is available, with local sample records as a development fallback. Product create, update and delete actions in the management UI call the protected D1 admin API after the operator enters the Worker secret. Orders, customer and inventory sections are currently management placeholders; their corresponding read/update API endpoints are available but those views still need full operational UI wiring.
 
 Payment processing, shipping rates/labels, tax calculation, transactional email, customer login, and verified vehicle-fitment data are not configured. POST /api/orders records an unpaid pending order only; it does not charge a customer or reserve inventory. Do not enable checkout until a payment provider, stock reservation transaction, order notifications, and operational policies are integrated.
 
