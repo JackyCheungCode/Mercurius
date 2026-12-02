@@ -6,6 +6,7 @@ import {
   PHeading,
   PInput,
   PInputSearch,
+  PLinkPure,
   PSelect,
   PSelectOption,
   PText,
@@ -114,7 +115,7 @@ export default function App() {
             <PButtonPure icon="menu-lines" hideLabel onClick={() => setFilterOpen(true)}>Open navigation</PButtonPure>
             <PText size="xs">WHEEL DESIGN / ENGINEERING / PERFORMANCE</PText>
           </div>
-          <button type="button" className="justify-self-center" onClick={() => navigate('home')} aria-label="Mercurius home"><PHeading tag="h2" size="lg">MERCURIUS</PHeading></button>
+          <PLinkPure href="#page-top"><PHeading tag="h2" size="lg">MERCURIUS</PHeading></PLinkPure>
           <div className="flex justify-end gap-fluid-sm">
             <PButtonPure icon="search" hideLabel onClick={() => navigate('collection')}>Search products</PButtonPure>
             <PButtonPure icon="user" hideLabel onClick={() => navigate('admin')}>Admin workspace</PButtonPure>
@@ -131,7 +132,7 @@ export default function App() {
       </header>
 
       {section === 'home' && <main>
-        <section className="grid min-h-[70vh] items-end gap-fluid-lg px-fluid-lg py-fluid-xl md:grid-cols-2">
+        <section className="grid min-h-screen items-end gap-fluid-lg px-fluid-lg py-fluid-xl md:grid-cols-2">
           <div className="grid content-end gap-fluid-md">
             <PText size="xs">MERCURIUS / THE WHEEL COLLECTION</PText>
             <PHeading tag="h1" size="2xl">FORM FOLLOWS<br />PERFORMANCE.</PHeading>
@@ -151,7 +152,7 @@ export default function App() {
           </div>
           <div className="grid gap-fluid-md sm:grid-cols-2">
             {products.filter((product) => product.status === 'Published').slice(0, 2).map((product) => <article key={product.id} className="grid gap-fluid-sm">
-              <button type="button" onClick={() => setDetail(product)} aria-label={'View ' + product.name}><img src={product.image} alt={product.name + ' product photography'} className="w-full" /></button>
+              <img src={product.image} alt={product.name + ' product photography'} className="w-full" />
               <PText size="xs">{product.series.toUpperCase()} SERIES / {product.id}</PText><PHeading tag="h3" size="lg">{product.name}</PHeading><PText>{product.finish} · From {money(product.price)}</PText><PButton variant="tertiary" onClick={() => setDetail(product)}>Explore design</PButton>
             </article>)}
           </div>
@@ -173,7 +174,7 @@ export default function App() {
         <PInputSearch name="catalog-search" label="Search the collection" placeholder="Name, series, finish or product ID" value={query} clear onInput={(event) => setQuery((event.target as HTMLInputElement).value)} />
         <PText size="xs">{visibleProducts.length} DESIGNS</PText>
         <div className="grid gap-fluid-lg sm:grid-cols-2 lg:grid-cols-3">{visibleProducts.map((product) => <article key={product.id} className="grid content-start gap-fluid-sm">
-          <button type="button" onClick={() => setDetail(product)} aria-label={'View ' + product.name}><img src={product.image} alt={product.name} className="w-full" /></button>
+          <img src={product.image} alt={product.name} className="w-full" />
           <PText size="xs">{product.id} / {product.series.toUpperCase()}</PText><PHeading tag="h2" size="lg">{product.name}</PHeading><PText>{product.finish} · {product.diameter}</PText><PText>{money(product.price)} / wheel</PText><PButton variant="secondary" onClick={() => setDetail(product)}>View specification</PButton>
         </article>)}</div>
         {visibleProducts.length === 0 && <PText>No matching designs. Adjust your search or filters.</PText>}
@@ -203,7 +204,7 @@ export default function App() {
         <nav aria-label="Management sections" className="flex flex-wrap gap-fluid-sm"><PButton variant={adminTab === 'products' ? 'primary' : 'secondary'} onClick={() => setAdminTab('products')}>Products</PButton><PButton variant={adminTab === 'orders' ? 'primary' : 'secondary'} onClick={() => setAdminTab('orders')}>Orders</PButton><PButton variant={adminTab === 'customers' ? 'primary' : 'secondary'} onClick={() => setAdminTab('customers')}>Customers</PButton><PButton variant={adminTab === 'inventory' ? 'primary' : 'secondary'} onClick={() => setAdminTab('inventory')}>Inventory</PButton></nav>
         {notice && <PText>{notice}</PText>}
         {adminTab === 'products' && <section className="grid gap-fluid-md"><div className="flex flex-wrap items-center justify-between gap-fluid-md"><PHeading tag="h2" size="xl">Product catalogue</PHeading><PButton onClick={() => setEditing({ id: 'MR-' + String(Date.now()).slice(-4), name: '', series: 'New series', finish: '', diameter: '20 in', width: '9.0J', boltPattern: '5×112', offset: 'ET35', price: 0, status: 'Draft', image: initialProducts[0].image })}>Add product</PButton></div>
-          {products.map((product) => <article key={product.id} className="grid gap-fluid-sm border-b py-fluid-md md:grid-cols-[1fr_auto_auto] md:items-center"><div><PHeading tag="h3" size="md">{product.name}</PHeading><PText size="xs">{product.id} · {product.series} · {product.diameter} · {product.status}</PText></div><PText>{money(product.price)}</PText><div className="flex gap-fluid-sm"><PButton variant="secondary" onClick={() => setEditing({ ...product })}>Edit</PButton><PButton variant="tertiary" onClick={() => deleteProduct(product.id)}>Delete</PButton></div></article>)}
+          {products.map((product) => <article key={product.id} className="grid gap-fluid-sm py-fluid-md md:grid-cols-[1fr_auto_auto] md:items-center"><div><PHeading tag="h3" size="md">{product.name}</PHeading><PText size="xs">{product.id} · {product.series} · {product.diameter} · {product.status}</PText></div><PText>{money(product.price)}</PText><div className="flex gap-fluid-sm"><PButton variant="secondary" onClick={() => setEditing({ ...product })}>Edit</PButton><PButton variant="tertiary" onClick={() => deleteProduct(product.id)}>Delete</PButton></div></article>)}
         </section>}
         {adminTab === 'orders' && <section className="grid gap-fluid-md"><PHeading tag="h2" size="xl">Orders</PHeading><PText>No live order connection. Connect a commerce backend before accepting or processing customer orders.</PText></section>}
         {adminTab === 'customers' && <section className="grid gap-fluid-md"><PHeading tag="h2" size="xl">Customers</PHeading><PText>Customer records will appear after authentication and customer data services are connected.</PText></section>}
